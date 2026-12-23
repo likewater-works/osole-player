@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>オー・ソレ・ミオ（1番）歌唱練習プレイヤー</title>
+<meta name="description" content="ポール・ポッツ「オー・ソレ・ミオ」1番音源から耳コピ解析した、スマートフォン向け歌唱練習用プレイヤー。音程の流れ・ブレス位置・強弱・歌い方のコツ付き。">
+<style>
+  :root {
+    --bg: #FAF5EC;
+    --surface: #FFFFFF;
+    --surface-subtle: #F3ECE0;
+    --surface-hover: #EAE0D0;
+    --ink: #261B14;
+    --ink-muted: #6E5D50;
+    --unsung: #9A8A7C;
+    --sung: #C23B16;
+    --sung-dark: #9E2E10;
+    --accent-gold: #C9820A;
+    --accent-gold-bg: rgba(201, 130, 10, 0.12);
+    --breath-fg: #0E6F88;
+    --breath-bg: #E1F3F7;
+    --arrow-up: #C23B16;
+    --arrow-down: #0E6F88;
+    --arrow-flat: #7A6A5C;
+    --border: #E5DAC9;
+    --border-strong: #D3C3AD;
+    --shadow-card: 0 10px 30px rgba(46, 33, 25, 0.08);
+    --shadow-soft: 0 4px 14px rgba(46, 33, 25, 0.06);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --font-sans: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", system-ui, -apple-system, sans-serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(201, 130, 10, 0.07) 0%, transparent 45%),
+      radial-gradient(circle at 88% 12%, rgba(194, 59, 22, 0.06) 0%, transparent 40%);
+    min-height: 100svh;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid rgba(194, 59, 22, 0.45);
+    outline-offset: 2px;
+  }
+
+  .app-shell {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 12px 14px calc(36px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 1. Header */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 2px 2px;
+  }
+
+  .title-block {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .title-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .loop-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-soft);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .loop-badge:active {
+    background: var(--surface-subtle);
+    transform: scale(0.96);
+  }
+
+  .loop-badge.pulse {
+    transform: scale(1.1);
+    background: var(--accent-gold-bg);
+    border-color: var(--accent-gold);
+    color: var(--sung-dark);
+  }
+
+  .loop-reset-icon {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-soft);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .share-btn:hover {
+    background: var(--surface-subtle);
+  }
+
+  .share-btn:active {
+    transform: scale(0.95);
+  }
+
+  .share-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* 2. Start Mode Switcher */
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 5px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .mode-btn {
+    min-height: 48px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    color: var(--ink-muted);
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    text-align: center;
+  }
+
+  .mode-btn .mode-label {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .mode-btn .mode-meta {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+    line-height: 1.2;
+  }
+
+  .mode-btn[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--sung-dark);
+    box-shadow: 0 3px 10px rgba(46, 33, 25, 0.1);
+  }
+
+  /* 3. Center Lyric Stage Card */
+  .lyric-stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 16px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stage-top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .phrase-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dynamics-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-gold-bg);
+    font-size: 12px;
+    font-weight: 700;
+    color: #845200;
+  }
+
+  .stage-lyrics-wrap {
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 4px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(180deg, rgba(250, 245, 236, 0.45) 0%, rgba(255, 255, 255, 0.9) 100%);
+    border: 1px solid rgba(229, 218, 201, 0.7);
+  }
+
+  .stage-lyrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    column-gap: 6px;
+    row-gap: 10px;
+    width: 100%;
+  }
+
+  .token-unit {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.05;
+  }
+
+  .pitch-arrow {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .pitch-arrow.up { color: var(--arrow-up); }
+  .pitch-arrow.down { color: var(--arrow-down); }
+  .pitch-arrow.flat { color: var(--arrow-flat); }
+
+  .lyric-char {
+    font-size: clamp(1.65rem, 6.2vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    padding: 1px 2px 3px;
+    border-radius: 5px;
+    background-image: linear-gradient(90deg, var(--sung) var(--prog, 0%), var(--unsung) var(--prog, 0%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    transition: background-color 0.15s ease;
+    will-change: background-image;
+  }
+
+  .lyric-char[data-em="true"] {
+    font-weight: 900;
+    border-bottom: 3.5px solid var(--accent-gold);
+    background-color: var(--accent-gold-bg);
+    background-image: linear-gradient(90deg, var(--sung) var(--prog, 0%), #876A54 var(--prog, 0%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    position: relative;
+  }
+
+  /* Gold highlight backdrop for emphasized syllables without breaking gradient text */
+  .token-unit.is-em {
+    position: relative;
+    padding: 2px 4px 0;
+    border-radius: 8px;
+    background: var(--accent-gold-bg);
+  }
+
+  .token-unit.is-em::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: 0;
+    height: 3.5px;
+    border-radius: 999px;
+    background: var(--accent-gold);
+  }
+
+  .token-unit.is-em .lyric-char {
+    border-bottom: none;
+    background-color: transparent;
+    padding-bottom: 4px;
+  }
+
+  .breath-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 26px;
+    padding: 0 5px;
+    margin: 0 2px 5px;
+    border-radius: 999px;
+    background: var(--breath-bg);
+    color: var(--breath-fg);
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    border: 1px solid rgba(14, 111, 136, 0.25);
+  }
+
+  /* Intro State */
+  .intro-box {
+    width: 100%;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .intro-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .intro-countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sung-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .intro-bar-track {
+    width: 100%;
+    max-width: 320px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    overflow: hidden;
+  }
+
+  .intro-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--sung);
+    border-radius: 999px;
+    transition: width 0.08s linear;
+  }
+
+  /* Tip & Next Preview */
+  .stage-tip {
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .stage-tip strong {
+    color: var(--sung-dark);
+    margin-right: 4px;
+  }
+
+  .stage-next {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 4px 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  .stage-next-label {
+    font-weight: 700;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .stage-next-text {
+    font-weight: 600;
+    color: #5C4B3F;
+  }
+
+  /* Legend */
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 12px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    padding-top: 2px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .legend-gold {
+    display: inline-block;
+    width: 14px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--accent-gold);
+  }
+
+  .legend-breath {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--breath-bg);
+    color: var(--breath-fg);
+    font-weight: 900;
+    font-size: 12px;
+  }
+
+  /* Timeline Scrubber */
+  .seek-area {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 2px;
+  }
+
+  .seek-bar {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .seek-bar::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .seek-bar::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -8px;
+    border-radius: 50%;
+    background: var(--sung);
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgba(38, 27, 20, 0.25);
+  }
+
+  .seek-bar::-moz-range-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .seek-bar::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--sung);
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgba(38, 27, 20, 0.25);
+  }
+
+  .time-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Audio Error / Status banner */
+  .status-banner {
+    display: none;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: #FDECEA;
+    border: 1px solid #F5C2BC;
+    color: #8E2318;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: left;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .status-banner.visible {
+    display: flex;
+  }
+
+  .status-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #7E1D13;
+  }
+
+  .status-detail {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8E2318;
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+  }
+
+  .status-hint {
+    font-size: 12px;
+    font-weight: 500;
+    color: #5E261F;
+    line-height: 1.45;
+  }
+
+  .status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .status-retry-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--sung);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+  }
+
+  .status-retry-btn:active {
+    transform: scale(0.97);
+    background: var(--sung-dark);
+  }
+
+  .status-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #E2A9A2;
+    color: #7E1D13;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .status-link:active {
+    background: #F9DCD8;
+  }
+
+  /* 4. Large Practice Controls */
+  .controls-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .primary-controls {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1.15fr;
+    gap: 8px;
+  }
+
+  .ctrl-btn {
+    min-height: 58px;
+    padding: 6px 8px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: background-color 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .ctrl-btn:hover {
+    background: var(--surface-hover);
+  }
+
+  .ctrl-btn:active {
+    transform: scale(0.96);
+  }
+
+  .ctrl-btn .ctrl-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    line-height: 1.1;
+  }
+
+  .ctrl-btn-play {
+    background: var(--sung);
+    border-color: var(--sung);
+    color: #FFFFFF;
+    font-size: 16px;
+    box-shadow: 0 6px 16px rgba(194, 59, 22, 0.28);
+  }
+
+  .ctrl-btn-play:hover {
+    background: var(--sung-dark);
+  }
+
+  .ctrl-btn-play .ctrl-sub {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .ctrl-btn-repeat[aria-pressed="true"] {
+    background: var(--breath-bg);
+    border-color: var(--breath-fg);
+    color: var(--breath-fg);
+  }
+
+  .ctrl-btn-repeat[aria-pressed="true"] .ctrl-sub {
+    color: var(--breath-fg);
+    font-weight: 800;
+  }
+
+  .speed-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .speed-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding-left: 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .speed-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+
+  .speed-btn {
+    min-height: 46px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .speed-btn:active {
+    transform: scale(0.95);
+  }
+
+  .speed-btn[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+  }
+
+  /* 5. Full Lyrics List */
+  .list-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+
+  .list-header h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .list-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .lyrics-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .phrase-item {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 12px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 2px 8px rgba(46, 33, 25, 0.04);
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .phrase-item:active {
+    transform: scale(0.99);
+    background: var(--surface-subtle);
+  }
+
+  .phrase-item.is-active {
+    border-color: var(--sung);
+    background: #FFF9F5;
+    box-shadow: 0 6px 18px rgba(194, 59, 22, 0.12);
+  }
+
+  .phrase-item.is-repeat-target {
+    border-color: var(--breath-fg);
+    background: #F4FBFD;
+    box-shadow: 0 6px 18px rgba(14, 111, 136, 0.14);
+  }
+
+  .phrase-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .phrase-item-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .phrase-item.is-active .row-num {
+    background: var(--sung);
+    color: #FFFFFF;
+  }
+
+  .phrase-item.is-repeat-target .row-num {
+    background: var(--breath-fg);
+    color: #FFFFFF;
+  }
+
+  .row-time {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .row-time-alt {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .row-dynamics {
+    font-size: 12px;
+    font-weight: 700;
+    color: #845200;
+    background: var(--accent-gold-bg);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .row-repeat-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--breath-fg);
+    background: var(--breath-bg);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .row-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    column-gap: 5px;
+    row-gap: 6px;
+    padding: 2px 0;
+  }
+
+  .row-token-unit {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.05;
+  }
+
+  .row-token-unit.is-em {
+    background: var(--accent-gold-bg);
+    padding: 1px 3px 0;
+    border-radius: 5px;
+    border-bottom: 2.5px solid var(--accent-gold);
+  }
+
+  .row-arrow {
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 2px;
+    line-height: 1;
+  }
+
+  .row-arrow.up { color: var(--arrow-up); }
+  .row-arrow.down { color: var(--arrow-down); }
+  .row-arrow.flat { color: var(--arrow-flat); }
+
+  .row-char {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .row-token-unit.is-em .row-char {
+    font-weight: 900;
+    color: #1F140E;
+  }
+
+  .row-breath {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    margin-bottom: 2px;
+    border-radius: 999px;
+    background: var(--breath-bg);
+    color: var(--breath-fg);
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .row-tip {
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .row-tip strong {
+    color: var(--sung-dark);
+  }
+
+  .row-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  .app-footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+    padding: 8px 4px 0;
+    line-height: 1.5;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 1000;
+    white-space: nowrap;
+  }
+
+  .toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 370px) {
+    .app-shell {
+      padding: 10px 10px 32px;
+    }
+    .primary-controls {
+      grid-template-columns: 0.9fr 1.25fr 1.1fr;
+      gap: 6px;
+    }
+    .ctrl-btn {
+      font-size: 13px;
+      padding: 6px 4px;
+    }
+    .title-block h1 {
+      font-size: 1.08rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 1. Header -->
+  <header class="app-header">
+    <div class="title-block">
+      <h1>オー・ソレ・ミオ（1番）</h1>
+      <p class="title-sub">ポール・ポッツ音源 耳コピ歌唱練習</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="loop-badge" id="loop-badge" title="タップでループ回数をリセット" aria-label="ループ回数 0回。タップでリセット">
+        <span>ループ <span id="loop-count">0</span>回</span>
+        <span class="loop-reset-icon" aria-hidden="true">↺</span>
+      </button>
+      <button type="button" class="share-btn" id="share-btn" aria-label="このプレイヤーを共有">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+        <span>共有</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. Start-Position Mode Switcher -->
+  <section class="mode-switch" role="group" aria-label="開始位置の切替">
+    <button type="button" class="mode-btn" id="mode-head" aria-pressed="true">
+      <span class="mode-label">1番の頭から</span>
+      <span class="mode-meta">前奏あり・1:42</span>
+    </button>
+    <button type="button" class="mode-btn" id="mode-vocal" aria-pressed="false">
+      <span class="mode-label">歌の始まりから</span>
+      <span class="mode-meta">歌のみ・1:22</span>
+    </button>
+  </section>
+
+  <!-- Audio Element (NO crossorigin attribute because R2 has no CORS header) -->
+  <audio id="player-audio" preload="metadata" playsinline webkit-playsinline src="https://pub-25363914588c405a9e67393408c32aab.r2.dev/osole-verse1-head.mp3"></audio>
+
+  <div class="status-banner" id="status-banner" role="alert"></div>
+
+  <!-- 3. Main Center Lyric Stage -->
+  <main class="lyric-stage" id="lyric-stage">
+    <div class="stage-top-meta">
+      <span class="phrase-badge" id="stage-phrase-badge">前奏 0:00.0〜0:19.8</span>
+      <span class="dynamics-badge" id="stage-dynamics">チェロとマンドリン前奏</span>
+    </div>
+
+    <div class="stage-lyrics-wrap">
+      <div class="stage-lyrics" id="stage-lyrics"></div>
+    </div>
+
+    <div class="stage-tip" id="stage-tip">
+      <strong>コツ：</strong>前奏を聴きながら胸をひらき、歌い出しの直前（19秒付近）で静かに息を吸う。
+    </div>
+
+    <div class="stage-next" id="stage-next">
+      <span class="stage-next-label">次：</span>
+      <span class="stage-next-text" id="stage-next-text">ケ ベッ ラ コー サ ∨</span>
+    </div>
+
+    <div class="legend-row" aria-label="記号の説明">
+      <span class="legend-item">↑↓→ 音程の流れ</span>
+      <span class="legend-item"><span class="legend-gold"></span>伸ばす・張る音</span>
+      <span class="legend-item"><span class="legend-breath">∨</span>息継ぎ</span>
+    </div>
+
+    <div class="seek-area">
+      <input type="range" class="seek-bar" id="seek-bar" min="0" max="102.5" step="0.05" value="0" aria-label="再生位置シークバー">
+      <div class="time-row">
+        <span id="time-current">0:00.0</span>
+        <span id="time-duration">1:42.5</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- 4. Smartphone Practice Controls -->
+  <section class="controls-card" aria-label="再生と練習コントロール">
+    <div class="primary-controls">
+      <button type="button" class="ctrl-btn" id="rewind-3s-btn" aria-label="3秒巻き戻す">
+        <span>−3秒</span>
+        <span class="ctrl-sub">巻き戻し</span>
+      </button>
+      <button type="button" class="ctrl-btn ctrl-btn-play" id="play-btn" aria-label="再生または一時停止">
+        <span id="play-btn-label">▶ 再生</span>
+        <span class="ctrl-sub" id="play-btn-sub">ループ待機中</span>
+      </button>
+      <button type="button" class="ctrl-btn ctrl-btn-repeat" id="phrase-repeat-btn" aria-pressed="false" aria-label="今の行だけ繰り返すフレーズリピート">
+        <span>フレーズリピート</span>
+        <span class="ctrl-sub" id="repeat-btn-sub">OFF</span>
+      </button>
+    </div>
+
+    <div class="speed-section">
+      <div class="speed-label">
+        <span>再生速度（音程キープ）</span>
+        <span id="speed-readout">現在 1.0×</span>
+      </div>
+      <div class="speed-row" role="group" aria-label="再生速度">
+        <button type="button" class="speed-btn" id="speed-06" data-speed="0.6" aria-pressed="false">0.6×</button>
+        <button type="button" class="speed-btn" id="speed-075" data-speed="0.75" aria-pressed="false">0.75×</button>
+        <button type="button" class="speed-btn" id="speed-09" data-speed="0.9" aria-pressed="false">0.9×</button>
+        <button type="button" class="speed-btn" id="speed-10" data-speed="1" aria-pressed="true">1.0×</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Full Lyrics & Guide List -->
+  <section class="list-section" aria-label="全歌詞と歌い方ガイド">
+    <div class="list-header">
+      <h2>全歌詞・歌い方ガイド</h2>
+      <span class="list-hint">タップでその行へジャンプ</span>
+    </div>
+    <div class="lyrics-list" id="lyrics-list"></div>
+  </section>
+
+  <footer class="app-footer">
+    調性：ト長調（G Major・音域 D3〜A4） / 音源長：頭から 1:42.5・歌い出しから 1:22.7<br>
+    カタカナ歌詞は音源の実際の発音を聴き取って作成（ナポリ語特有の連声・口蓋化音を反映）。
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const AUDIO_URLS = {
+    head: 'https://pub-25363914588c405a9e67393408c32aab.r2.dev/osole-verse1-head.mp3',
+    vocal: 'https://pub-25363914588c405a9e67393408c32aab.r2.dev/osole-verse1-vocal.mp3'
+  };
+  const HEAD_OFFSET = 19.80;
+  const DEFAULT_DURATION = {
+    head: 102.50,
+    vocal: 82.70
+  };
+
+  const PHRASES = [
+    {
+      id: 1,
+      vStart: 0.00, vOnset: 0.20, vEnd: 4.30, // H: 19.80 (onset 20.00) - 24.10
+      dynamics: 'mp 穏やかに語りかける',
+      tip: '語りかけるように温かく入り、「コー」を柔らかく響かせて階段状に降りる',
+      note: 'cosaは濁りの少ない「コーサ」寄りの発音',
+      tokens: [
+        { t: 'ケ', a: '→', v0: 0.20, v1: 1.05, em: true },
+        { t: 'ベッ', a: '↓', v0: 1.05, v1: 1.55, em: false },
+        { t: 'ラ', a: '↓', v0: 1.55, v1: 2.05, em: false },
+        { t: 'コー', a: '↓', v0: 2.05, v1: 3.25, em: true },
+        { t: 'サ', a: '↓', v0: 3.25, v1: 4.05, em: false },
+        { breath: true }
+      ]
+    },
+    {
+      id: 2,
+      vStart: 4.30, vOnset: 4.30, vEnd: 9.25, // H: 24.10 - 29.05
+      dynamics: 'mp → p 柔らかな山なり',
+      tip: '「ナー」で小さな山を作り、「ソーレー」は胸に響かせて低く落ち着ける',
+      note: 'ナポリ語発音でjurnata \'eが繋がり「ユルナーテ」と響く',
+      tokens: [
+        { t: 'ナ', a: '→', v0: 4.30, v1: 4.85, em: false },
+        { t: 'ユル', a: '↑', v0: 4.85, v1: 5.20, em: false },
+        { t: 'ナー', a: '↑', v0: 5.20, v1: 6.05, em: true },
+        { t: 'テ', a: '↓', v0: 6.05, v1: 6.55, em: false },
+        { t: 'ソー', a: '↓', v0: 6.55, v1: 7.60, em: true },
+        { t: 'レー', a: '↓', v0: 7.60, v1: 8.85, em: true },
+        { breath: true }
+      ]
+    },
+    {
+      id: 3,
+      vStart: 9.25, vOnset: 9.25, vEnd: 14.10, // H: 29.05 - 33.90
+      dynamics: 'mp 澄んだレガート',
+      tip: '「ナ・リ・ア」を3音で粒立てて昇り、「セレーナー」は一息で低音へ運ぶ',
+      note: 'n\'ariaは「ナ・リ・ア」と3音符に分けて巻き舌で発音',
+      tokens: [
+        { t: 'ナ', a: '→', v0: 9.25, v1: 9.80, em: false },
+        { t: 'リ', a: '↑', v0: 9.80, v1: 10.50, em: false },
+        { t: 'ア', a: '↑', v0: 10.50, v1: 11.00, em: true },
+        { t: 'セ', a: '↓', v0: 11.00, v1: 11.80, em: false },
+        { t: 'レー', a: '↓', v0: 11.80, v1: 12.90, em: true },
+        { t: 'ナー', a: '→', v0: 12.90, v1: 13.80, em: true },
+        { breath: true }
+      ]
+    },
+    {
+      id: 4,
+      vStart: 14.10, vOnset: 14.10, vEnd: 18.80, // H: 33.90 - 38.60
+      dynamics: 'mp → mf → p 深い余韻',
+      tip: '「ドッポ」の促音でリズムを生み、「ペー」はビブラートを乗せて余韻を残す',
+      note: 'doppoの促音「ッ」が明瞭。tempestaは比較的標準の「ス」寄り',
+      tokens: [
+        { t: 'ドッ', a: '→', v0: 14.10, v1: 14.45, em: true },
+        { t: 'ポ', a: '↑', v0: 14.45, v1: 15.05, em: false },
+        { t: 'ナ', a: '↑', v0: 15.05, v1: 15.55, em: false },
+        { t: 'テン', a: '↓', v0: 15.55, v1: 16.20, em: false },
+        { t: 'ペー', a: '↓', v0: 16.20, v1: 17.20, em: true },
+        { t: 'スター', a: '→', v0: 17.20, v1: 18.40, em: false },
+        { breath: true }
+      ]
+    },
+    {
+      id: 5,
+      vStart: 18.80, vOnset: 18.80, vEnd: 22.85, // H: 38.60 - 42.65
+      dynamics: 'mf 明るく爽やかに',
+      tip: '前行の低音から一気に明るい高音へ跳び、爽やかな風のように軽やかに降りる',
+      note: 'Pe\' ll\'ariaが重なり「ペッラーリア」、frescaは口蓋化し「フレーシュカ」',
+      tokens: [
+        { t: 'ペッ', a: '↑', v0: 18.80, v1: 19.50, em: true },
+        { t: 'ラー', a: '↓', v0: 19.50, v1: 20.30, em: false },
+        { t: 'リア', a: '↓', v0: 20.30, v1: 20.75, em: false },
+        { t: 'フレー', a: '↓', v0: 20.75, v1: 21.85, em: true },
+        { t: 'シュカ', a: '↓', v0: 21.85, v1: 22.55, em: false },
+        { breath: true }
+      ]
+    },
+    {
+      id: 6,
+      vStart: 22.85, vOnset: 22.85, vEnd: 27.95, // H: 42.65 - 47.75
+      dynamics: 'mf 弾むような祝祭感',
+      tip: '「ジャンナ」で明るい喜びを張り、語尾の直後に次へ素早く息を吸う',
+      note: 'già naの子音が重なり「ジャンナ」、festaも「フェーシュター」と発音',
+      tokens: [
+        { t: 'パー', a: '→', v0: 22.85, v1: 23.45, em: false },
+        { t: 'レ', a: '↑', v0: 23.45, v1: 23.95, em: false },
+        { t: 'ジャン', a: '↑', v0: 23.95, v1: 24.65, em: true },
+        { t: 'ナ', a: '↓', v0: 24.65, v1: 25.10, em: false },
+        { t: 'フェー', a: '↓', v0: 25.10, v1: 26.30, em: true },
+        { t: 'シュター', a: '↓', v0: 26.30, v1: 27.65, em: false },
+        { breath: true }
+      ]
+    },
+    {
+      id: 7,
+      vStart: 27.95, vOnset: 27.95, vEnd: 31.50, // H: 47.75 - 51.30
+      dynamics: 'mf → f 熱量を高める',
+      tip: '1行目と違い下がらず、「コー」で音程と声量をグッと持ち上げて次へ繋ぐ',
+      note: 'フレーズ直後にごく短い継ぎ足しブレスあり',
+      tokens: [
+        { t: 'ケ', a: '→', v0: 27.95, v1: 28.50, em: false },
+        { t: 'ベッ', a: '→', v0: 28.50, v1: 29.20, em: false },
+        { t: 'ラ', a: '↓', v0: 29.20, v1: 29.80, em: false },
+        { t: 'コー', a: '↑', v0: 29.80, v1: 30.50, em: true },
+        { t: 'サ', a: '↓', v0: 30.50, v1: 31.35, em: false },
+        { breath: true }
+      ]
+    },
+    {
+      id: 8,
+      vStart: 31.50, vOnset: 31.50, vEnd: 38.25, // H: 51.30 - 58.05
+      dynamics: 'f → mf 前半クライマックス',
+      tip: '「ナー」で前半最高音へ思い切り跳び、歌い終えたらサビへ一番深く息を吸う',
+      note: '2行目と異なり高音で伸ばすため「ナー・タ・エ」と母音が分かれて聴こえる',
+      tokens: [
+        { t: 'ナ', a: '→', v0: 31.50, v1: 31.85, em: false },
+        { t: 'ユル', a: '↓', v0: 31.85, v1: 32.45, em: false },
+        { t: 'ナー', a: '↑', v0: 32.45, v1: 33.80, em: true },
+        { t: 'タ', a: '↓', v0: 33.80, v1: 34.45, em: false },
+        { t: 'エ', a: '↓', v0: 34.45, v1: 35.30, em: false },
+        { t: 'ソー', a: '↓', v0: 35.30, v1: 36.25, em: true },
+        { t: 'レー', a: '→', v0: 36.25, v1: 37.30, em: true },
+        { breath: true }
+      ]
+    },
+    {
+      id: 9,
+      vStart: 38.25, vOnset: 38.25, vEnd: 45.55, // H: 58.05 - 65.35
+      dynamics: 'ff サビ突入・最高潮の張り',
+      tip: 'サビの頂点！喉を締めず頭上に声を響かせ「マー」「ナー」をたっぷり張る',
+      note: '※注記: n\'atuの「トゥ」は強い帯気音[tʰu]のため「ナーチュ／ナートゥロ」にも近く聴こえる',
+      tokens: [
+        { t: 'マー', a: '↑', v0: 38.25, v1: 39.25, em: true },
+        { t: 'ナー', a: '↑', v0: 39.25, v1: 41.25, em: true },
+        { t: 'トゥ', a: '↓', v0: 41.25, v1: 42.65, em: false },
+        { t: 'ソー', a: '↓', v0: 42.65, v1: 44.20, em: true },
+        { t: 'レー', a: '→', v0: 44.20, v1: 45.25, em: true },
+        { breath: true }
+      ]
+    },
+    {
+      id: 10,
+      vStart: 45.55, vOnset: 45.55, vEnd: 50.50, // H: 65.35 - 70.30
+      dynamics: 'f → mf 情熱的なロングトーン',
+      tip: '「ベッロイ」を滑らかに繋ぎ、「ネー」はお腹の支えで約2.5秒長く伸ばす',
+      note: '※注記: 語頭は弦と重なり「ピウ／キウ」の中間音。bello, oi ne\'は繋がり「ベッロイ ネー」',
+      tokens: [
+        { t: 'ピウ', a: '↑', v0: 45.55, v1: 46.40, em: false },
+        { t: 'ベッ', a: '→', v0: 46.40, v1: 46.90, em: true },
+        { t: 'ロイ', a: '↓', v0: 46.90, v1: 47.40, em: false },
+        { t: 'ネー', a: '↓', v0: 47.40, v1: 50.05, em: true },
+        { breath: true }
+      ]
+    },
+    {
+      id: 11,
+      vStart: 50.50, vOnset: 50.50, vEnd: 55.60, // H: 70.30 - 75.40
+      dynamics: 'f 甘く情熱的に',
+      tip: '「オ」の後にほんの一瞬溜めを作って「ソー」を張り、「ミー」を愛情深く伸ばす',
+      note: '「オ」と「ソー」の間にわずかな声門の溜め（間）あり',
+      tokens: [
+        { t: 'オ', a: '↑', v0: 50.50, v1: 51.15, em: false },
+        { t: 'ソー', a: '→', v0: 51.15, v1: 52.05, em: true },
+        { t: 'レ', a: '↓', v0: 52.05, v1: 52.65, em: false },
+        { t: 'ミー', a: '↓', v0: 52.65, v1: 54.85, em: true },
+        { t: 'オー', a: '↓', v0: 54.85, v1: 55.30, em: false },
+        { breath: true }
+      ]
+    },
+    {
+      id: 12,
+      vStart: 55.60, vOnset: 55.60, vEnd: 61.60, // H: 75.40 - 81.40
+      dynamics: 'mf → ff 迫力のクレッシェンド',
+      tip: '一音ずつ階段を昇るように熱を高め、「テー」は3秒以上息を加速させて伸ばす',
+      note: 'sta \'nfronte a teは口蓋音と母音結合により「シュタン フロンタ テー」と発音',
+      tokens: [
+        { t: 'シュタン', a: '→', v0: 55.60, v1: 56.80, em: false },
+        { t: 'フロン', a: '↑', v0: 56.80, v1: 57.45, em: false },
+        { t: 'タ', a: '↑', v0: 57.45, v1: 57.75, em: false },
+        { t: 'テー', a: '↑', v0: 57.75, v1: 61.15, em: true },
+        { breath: true }
+      ]
+    },
+    {
+      id: 13,
+      vStart: 61.60, vOnset: 61.60, vEnd: 65.35, // H: 81.40 - 85.15
+      dynamics: 'f 劇的な呼びかけ',
+      tip: '切ない半音上の響きへ膨らませて伸ばし、次の大跳躍に備えて素早く吸う',
+      note: '終盤コーダの導入エコー。短調の和音に乗せて「ソーレー」を劇的に保持',
+      tokens: [
+        { t: 'オー', a: '→', v0: 61.60, v1: 62.55, em: true },
+        { t: 'ソー', a: '↑', v0: 62.55, v1: 64.15, em: true },
+        { t: 'レー', a: '→', v0: 64.15, v1: 65.05, em: true },
+        { breath: true }
+      ]
+    },
+    {
+      id: 14,
+      vStart: 65.35, vOnset: 65.35, vEnd: 71.60, // H: 85.15 - 91.40
+      dynamics: 'ff 終盤最大のクライマックス',
+      tip: '低い「オー」から高音「ソー」へ一気に跳び、曲中最大の声量で歌い上げる',
+      note: '「ソー」で高音G4へ大跳躍し、「ミーオー」を力強くロングトーン',
+      tokens: [
+        { t: 'オー', a: '↓', v0: 65.35, v1: 66.25, em: false },
+        { t: 'ソー', a: '↑', v0: 66.25, v1: 67.85, em: true },
+        { t: 'レ', a: '↓', v0: 67.85, v1: 68.55, em: false },
+        { t: 'ミー', a: '↓', v0: 68.55, v1: 70.10, em: true },
+        { t: 'オー', a: '→', v0: 70.10, v1: 71.10, em: true },
+        { breath: true }
+      ]
+    },
+    {
+      id: 15,
+      vStart: 71.60, vOnset: 71.60, vEnd: 77.00, // H: 91.40 - 96.80
+      dynamics: 'f 堂々たる高揚',
+      tip: '「ア」で一度低く沈んでから高音「テー」へ跳躍し、堂々と2秒強キープする',
+      note: '12行目よりややテンポが緩み「フロンテ ア」と母音が聴き取れる',
+      tokens: [
+        { t: 'シュタン', a: '↓', v0: 71.60, v1: 72.35, em: false },
+        { t: 'フロン', a: '↑', v0: 72.35, v1: 73.10, em: false },
+        { t: 'テ', a: '↓', v0: 73.10, v1: 73.45, em: false },
+        { t: 'ア', a: '↓', v0: 73.45, v1: 73.85, em: false },
+        { t: 'テー', a: '↑', v0: 73.85, v1: 76.35, em: true },
+        { breath: true }
+      ]
+    },
+    {
+      id: 16,
+      vStart: 77.00, vOnset: 77.00, vEnd: 82.70, // H: 96.80 - 102.50
+      dynamics: 'mf → mp → p 優しく静かな終止',
+      tip: 'テンポを緩めて「フロン」を温かく揺らし、「ア」の後ひと息置いて静かに結ぶ',
+      note: '最終音「テー」の直前（頭100.0秒／歌80.2秒）に明確な溜め・息継ぎの間あり',
+      tokens: [
+        { t: 'シュタン', a: '↓', v0: 77.00, v1: 77.80, em: false },
+        { t: 'フロン', a: '↑', v0: 77.80, v1: 79.05, em: true },
+        { t: 'テ', a: '↓', v0: 79.05, v1: 79.55, em: false },
+        { t: 'ア', a: '↓', v0: 79.55, v1: 79.95, em: false },
+        { breath: true },
+        { t: 'テー', a: '→', v0: 80.25, v1: 82.65, em: true }
+      ]
+    }
+  ];
+
+  // State
+  const state = {
+    mode: 'head',
+    speed: 1.0,
+    loopCount: 0,
+    lastLoopAt: 0,
+    phraseRepeat: false,
+    repeatPhraseId: null,
+    activeViewKey: null, // 'intro' or phrase id (1..16)
+    isSeeking: false,
+    pendingSeek: null,
+    stageTokenEls: [],
+    rafId: null,
+    toastTimer: null
+  };
+
+  // DOM References
+  const audio = document.getElementById('player-audio');
+  const modeHeadBtn = document.getElementById('mode-head');
+  const modeVocalBtn = document.getElementById('mode-vocal');
+  const loopBadge = document.getElementById('loop-badge');
+  const loopCountEl = document.getElementById('loop-count');
+  const shareBtn = document.getElementById('share-btn');
+  const stagePhraseBadge = document.getElementById('stage-phrase-badge');
+  const stageDynamics = document.getElementById('stage-dynamics');
+  const stageLyrics = document.getElementById('stage-lyrics');
+  const stageTip = document.getElementById('stage-tip');
+  const stageNextText = document.getElementById('stage-next-text');
+  const seekBar = document.getElementById('seek-bar');
+  const timeCurrent = document.getElementById('time-current');
+  const timeDuration = document.getElementById('time-duration');
+  const statusBanner = document.getElementById('status-banner');
+  const rewindBtn = document.getElementById('rewind-3s-btn');
+  const playBtn = document.getElementById('play-btn');
+  const playBtnLabel = document.getElementById('play-btn-label');
+  const playBtnSub = document.getElementById('play-btn-sub');
+  const repeatBtn = document.getElementById('phrase-repeat-btn');
+  const repeatBtnSub = document.getElementById('repeat-btn-sub');
+  const speedReadout = document.getElementById('speed-readout');
+  const speedBtns = Array.from(document.querySelectorAll('.speed-btn'));
+  const lyricsList = document.getElementById('lyrics-list');
+  const toastEl = document.getElementById('toast');
+
+  // Helpers
+  function formatTime(sec) {
+    const s = Math.max(0, Number.isFinite(sec) ? sec : 0);
+    const mins = Math.floor(s / 60);
+    const rem = s - mins * 60;
+    const whole = Math.floor(rem);
+    const tenths = Math.floor((rem - whole) * 10);
+    return `${mins}:${String(whole).padStart(2, '0')}.${tenths}`;
+  }
+
+  function arrowClass(a) {
+    if (a === '↑') return 'up';
+    if (a === '↓') return 'down';
+    return 'flat';
+  }
+
+  function phraseToPlainText(phrase) {
+    return phrase.tokens
+      .map(tok => tok.breath ? '∨' : tok.t)
+      .join(' ');
+  }
+
+  function getTrackDuration() {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      return audio.duration;
+    }
+    return DEFAULT_DURATION[state.mode];
+  }
+
+  function toVocalTime(trackTime) {
+    return state.mode === 'head' ? trackTime - HEAD_OFFSET : trackTime;
+  }
+
+  function toTrackTime(vocalTime) {
+    return state.mode === 'head' ? vocalTime + HEAD_OFFSET : vocalTime;
+  }
+
+  function getPhraseStartForSeek(phrase) {
+    const targetV = Math.max(0, phrase.vOnset - 0.12);
+    return state.mode === 'head'
+      ? Math.max(HEAD_OFFSET, targetV + HEAD_OFFSET)
+      : targetV;
+  }
+
+  function findPhraseByVocalTime(vTime) {
+    if (state.mode === 'head' && vTime < 0) return null; // Intro
+    for (let i = PHRASES.length - 1; i >= 0; i--) {
+      if (vTime >= PHRASES[i].vStart) {
+        return PHRASES[i];
+      }
+    }
+    return PHRASES[0];
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      toastEl.classList.remove('visible');
+    }, 2200);
+  }
+
+  function showError(msg) {
+    if (!msg) {
+      statusBanner.innerHTML = '';
+      statusBanner.classList.remove('visible');
+      return;
+    }
+    statusBanner.innerHTML = '';
+    const titleEl = document.createElement('div');
+    titleEl.className = 'status-title';
+    titleEl.textContent = msg;
+    statusBanner.appendChild(titleEl);
+    statusBanner.classList.add('visible');
+  }
+
+  function showAudioError(extraMsg) {
+    const mediaErr = audio.error;
+    const code = mediaErr ? mediaErr.code : 0;
+    const ns = audio.networkState;
+    const codeLabels = {
+      1: '読み込み中断',
+      2: 'ネットワークエラー',
+      3: 'デコードエラー',
+      4: '音源ブロックまたは非対応'
+    };
+    const nsLabels = {
+      0: 'EMPTY',
+      1: 'IDLE',
+      2: 'LOADING',
+      3: 'NO_SOURCE'
+    };
+    const codeText = code ? `code=${code} ${codeLabels[code] || ''}`.trim() : (extraMsg || '読み込みエラー');
+    const detailText = `${codeText} / networkState=${ns} (${nsLabels[ns] || 'UNKNOWN'})`;
+
+    statusBanner.innerHTML = '';
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'status-title';
+    titleEl.textContent = '音源を読み込めませんでした。';
+    statusBanner.appendChild(titleEl);
+
+    const detailEl = document.createElement('div');
+    detailEl.className = 'status-detail';
+    detailEl.textContent = `詳細: ${detailText}`;
+    statusBanner.appendChild(detailEl);
+
+    if (code === 4 || ns === 3) {
+      const hintEl = document.createElement('div');
+      hintEl.className = 'status-hint';
+      hintEl.textContent = '※アプリ内プレビューやiPhone「ファイル」のプレビュー画面では外部音源がブロックされる場合があります。Safari / Chrome本体、またはHTTPS配信ページで開いてお試しください。';
+      statusBanner.appendChild(hintEl);
+    }
+
+    const actionsEl = document.createElement('div');
+    actionsEl.className = 'status-actions';
+
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'status-retry-btn';
+    retryBtn.id = 'retry-audio-btn';
+    retryBtn.textContent = '再読み込みして再生';
+    retryBtn.addEventListener('click', () => {
+      showError('');
+      safePlay(true);
+    });
+    actionsEl.appendChild(retryBtn);
+
+    const testLink = document.createElement('a');
+    testLink.className = 'status-link';
+    testLink.href = AUDIO_URLS[state.mode];
+    testLink.target = '_blank';
+    testLink.rel = 'noopener noreferrer';
+    testLink.textContent = '音源URLを直接テスト';
+    actionsEl.appendChild(testLink);
+
+    statusBanner.appendChild(actionsEl);
+    statusBanner.classList.add('visible');
+  }
+
+  function applyPendingSeek() {
+    if (state.pendingSeek !== null && audio.readyState >= 1) {
+      try {
+        audio.currentTime = Math.max(0, state.pendingSeek);
+        state.pendingSeek = null;
+      } catch (_) {
+        // Retry on next canplay event
+      }
+    }
+  }
+
+  function seekTo(targetSec, shouldPlay) {
+    const safeTarget = Math.max(0, Number.isFinite(targetSec) ? targetSec : 0);
+    const needsReload = Boolean(audio.error || audio.networkState === 3 || !audio.currentSrc);
+    if (needsReload) {
+      audio.src = AUDIO_URLS[state.mode];
+      audio.load();
+    }
+    if (!needsReload && audio.readyState >= 1) {
+      try {
+        audio.currentTime = safeTarget;
+        state.pendingSeek = null;
+      } catch (_) {
+        state.pendingSeek = safeTarget;
+      }
+    } else {
+      state.pendingSeek = safeTarget;
+    }
+    if (shouldPlay) {
+      showError('');
+      safePlay(false);
+    }
+  }
+
+  function applySpeed(rate) {
+    state.speed = rate;
+    try {
+      audio.preservesPitch = true;
+      audio.mozPreservesPitch = true;
+      audio.webkitPreservesPitch = true;
+      audio.playbackRate = rate;
+    } catch (_) {
+      // Ignore if browser rejects prior to load
+    }
+    const label = rate === 1 ? '1.0' : String(rate);
+    speedReadout.textContent = `現在 ${label}×`;
+    speedBtns.forEach(btn => {
+      const btnSpeed = parseFloat(btn.dataset.speed);
+      btn.setAttribute('aria-pressed', Math.abs(btnSpeed - rate) < 0.001 ? 'true' : 'false');
+    });
+  }
+
+  function incrementLoop() {
+    const now = performance.now();
+    if (now - state.lastLoopAt <= 350) return;
+    state.lastLoopAt = now;
+    state.loopCount += 1;
+    loopCountEl.textContent = String(state.loopCount);
+    loopBadge.setAttribute('aria-label', `ループ回数 ${state.loopCount}回。タップでリセット`);
+    loopBadge.classList.remove('pulse');
+    void loopBadge.offsetWidth;
+    loopBadge.classList.add('pulse');
+    setTimeout(() => loopBadge.classList.remove('pulse'), 320);
+  }
+
+  function resetLoopCount() {
+    state.loopCount = 0;
+    loopCountEl.textContent = '0';
+    loopBadge.setAttribute('aria-label', 'ループ回数 0回。タップでリセット');
+    showToast('ループ回数をリセットしました');
+  }
+
+  function updatePlayButtonUI() {
+    if (audio.paused) {
+      playBtnLabel.textContent = '▶ 再生';
+      playBtnSub.textContent = state.phraseRepeat && state.repeatPhraseId
+        ? `${state.repeatPhraseId}行目を待機`
+        : 'ループ待機中';
+    } else {
+      playBtnLabel.textContent = '⏸ 一時停止';
+      playBtnSub.textContent = state.phraseRepeat && state.repeatPhraseId
+        ? `${state.repeatPhraseId}行目を反復中`
+        : '全体ループ中';
+    }
+  }
+
+  function updateRepeatUI() {
+    repeatBtn.setAttribute('aria-pressed', state.phraseRepeat ? 'true' : 'false');
+    if (state.phraseRepeat && state.repeatPhraseId) {
+      repeatBtnSub.textContent = `ON: ${state.repeatPhraseId}行目`;
+    } else {
+      repeatBtnSub.textContent = 'OFF';
+    }
+    updatePlayButtonUI();
+    highlightListRows(state.activeViewKey);
+  }
+
+  function safePlay(forceReload = false) {
+    if (forceReload || audio.error || audio.networkState === 3 || !audio.currentSrc) {
+      audio.src = AUDIO_URLS[state.mode];
+      audio.load();
+    }
+    applySpeed(state.speed);
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(err => {
+        if (err && err.name === 'NotAllowedError') {
+          showToast('もう一度「再生」をタップしてください');
+        } else if (err && err.name === 'AbortError') {
+          // Benign interruption from rapid seek or mode switch
+          return;
+        } else {
+          showAudioError(err && err.message ? err.message : '再生エラー');
+        }
+        updatePlayButtonUI();
+      });
+    }
+  }
+
+  // Render full lyrics list based on current mode
+  function renderLyricsList() {
+    lyricsList.innerHTML = '';
+
+    if (state.mode === 'head') {
+      const introBtn = document.createElement('button');
+      introBtn.type = 'button';
+      introBtn.className = 'phrase-item';
+      introBtn.id = 'phrase-row-0';
+      introBtn.dataset.key = 'intro';
+      introBtn.innerHTML = `
+        <div class="phrase-item-head">
+          <div class="phrase-item-meta">
+            <span class="row-num">前奏</span>
+            <span class="row-time">0:00.0</span>
+            <span class="row-time-alt">（〜0:19.8）</span>
+          </div>
+          <span class="row-dynamics">チェロ・マンドリン前奏</span>
+        </div>
+        <div class="row-tip"><strong>コツ：</strong>19秒付近で伴奏がすっと引く。ここで深く息を吸い「ケ」へ入る <span class="row-breath">∨</span></div>
+      `;
+      introBtn.addEventListener('click', () => {
+        if (state.phraseRepeat) {
+          state.phraseRepeat = false;
+          state.repeatPhraseId = null;
+          updateRepeatUI();
+        }
+        seekTo(0, true);
+        renderCurrentStage(true);
+      });
+      lyricsList.appendChild(introBtn);
+    }
+
+    PHRASES.forEach(phrase => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'phrase-item';
+      btn.id = `phrase-row-${phrase.id}`;
+      btn.dataset.key = String(phrase.id);
+
+      const primaryTime = formatTime(toTrackTime(phrase.vOnset));
+      const altLabel = state.mode === 'head'
+        ? `（歌 ${formatTime(phrase.vOnset)}）`
+        : `（頭 ${formatTime(phrase.vOnset + HEAD_OFFSET)}）`;
+
+      const head = document.createElement('div');
+      head.className = 'phrase-item-head';
+
+      const meta = document.createElement('div');
+      meta.className = 'phrase-item-meta';
+      meta.innerHTML = `
+        <span class="row-num">${phrase.id}</span>
+        <span class="row-time">${primaryTime}</span>
+        <span class="row-time-alt">${altLabel}</span>
+      `;
+      head.appendChild(meta);
+
+      const dynWrap = document.createElement('div');
+      dynWrap.style.display = 'inline-flex';
+      dynWrap.style.alignItems = 'center';
+      dynWrap.style.gap = '4px';
+
+      const dyn = document.createElement('span');
+      dyn.className = 'row-dynamics';
+      dyn.textContent = phrase.dynamics;
+      dynWrap.appendChild(dyn);
+
+      const repTag = document.createElement('span');
+      repTag.className = 'row-repeat-tag';
+      repTag.textContent = '反復中';
+      repTag.hidden = true;
+      dynWrap.appendChild(repTag);
+
+      head.appendChild(dynWrap);
+      btn.appendChild(head);
+
+      const tokWrap = document.createElement('div');
+      tokWrap.className = 'row-tokens';
+      phrase.tokens.forEach(tok => {
+        if (tok.breath) {
+          const b = document.createElement('span');
+          b.className = 'row-breath';
+          b.textContent = '∨';
+          b.setAttribute('aria-label', 'ブレス');
+          tokWrap.appendChild(b);
+        } else {
+          const unit = document.createElement('span');
+          unit.className = 'row-token-unit' + (tok.em ? ' is-em' : '');
+
+          const ar = document.createElement('span');
+          ar.className = `row-arrow ${arrowClass(tok.a)}`;
+          ar.textContent = tok.a;
+
+          const ch = document.createElement('span');
+          ch.className = 'row-char';
+          ch.textContent = tok.t;
+
+          unit.appendChild(ar);
+          unit.appendChild(ch);
+          tokWrap.appendChild(unit);
+        }
+      });
+      btn.appendChild(tokWrap);
+
+      const tip = document.createElement('div');
+      tip.className = 'row-tip';
+      tip.innerHTML = `<strong>コツ：</strong>${phrase.tip}`;
+      btn.appendChild(tip);
+
+      if (phrase.note) {
+        const note = document.createElement('div');
+        note.className = 'row-note';
+        note.textContent = `メモ：${phrase.note}`;
+        btn.appendChild(note);
+      }
+
+      btn.addEventListener('click', () => {
+        const target = getPhraseStartForSeek(phrase);
+        if (state.phraseRepeat) {
+          state.repeatPhraseId = phrase.id;
+          updateRepeatUI();
+        }
+        seekTo(target, true);
+        renderCurrentStage(true);
+      });
+
+      lyricsList.appendChild(btn);
+    });
+
+    highlightListRows(state.activeViewKey);
+  }
+
+  function highlightListRows(activeKey) {
+    const items = lyricsList.querySelectorAll('.phrase-item');
+    items.forEach(item => {
+      const key = item.dataset.key;
+      const isAct = activeKey !== null && key === String(activeKey);
+      const isRep = state.phraseRepeat && state.repeatPhraseId !== null && key === String(state.repeatPhraseId);
+      item.classList.toggle('is-active', isAct);
+      item.classList.toggle('is-repeat-target', isRep);
+      const repTag = item.querySelector('.row-repeat-tag');
+      if (repTag) repTag.hidden = !isRep;
+    });
+  }
+
+  // Render Center Stage when switching phrase or intro
+  function mountStageForIntro() {
+    state.activeViewKey = 'intro';
+    state.stageTokenEls = [];
+    stagePhraseBadge.textContent = '前奏 0:00.0〜0:19.8';
+    stageDynamics.textContent = 'チェロ・マンドリン前奏';
+    stageLyrics.innerHTML = `
+      <div class="intro-box">
+        <div class="intro-title">（前奏：チェロとマンドリン） <span class="breath-mark" aria-label="ブレス">∨</span></div>
+        <div class="intro-countdown" id="intro-countdown">歌い出し「ケ」まで あと 20.0 秒</div>
+        <div class="intro-bar-track" aria-hidden="true">
+          <div class="intro-bar-fill" id="intro-bar-fill"></div>
+        </div>
+      </div>
+    `;
+    stageTip.innerHTML = '<strong>コツ：</strong>19秒付近で伴奏がすっと引く。ここで静かに深く息を吸い、温かく歌い出す。';
+    stageNextText.textContent = phraseToPlainText(PHRASES[0]);
+    highlightListRows('intro');
+  }
+
+  function mountStageForPhrase(phrase) {
+    state.activeViewKey = phrase.id;
+    state.stageTokenEls = [];
+    stagePhraseBadge.textContent = `フレーズ ${phrase.id} / ${PHRASES.length}`;
+    stageDynamics.textContent = phrase.dynamics;
+    stageLyrics.innerHTML = '';
+
+    phrase.tokens.forEach(tok => {
+      if (tok.breath) {
+        const b = document.createElement('span');
+        b.className = 'breath-mark';
+        b.textContent = '∨';
+        b.setAttribute('aria-label', 'ブレス');
+        stageLyrics.appendChild(b);
+      } else {
+        const unit = document.createElement('span');
+        unit.className = 'token-unit' + (tok.em ? ' is-em' : '');
+
+        const ar = document.createElement('span');
+        ar.className = `pitch-arrow ${arrowClass(tok.a)}`;
+        ar.textContent = tok.a;
+        ar.setAttribute('aria-hidden', 'true');
+
+        const ch = document.createElement('span');
+        ch.className = 'lyric-char';
+        ch.textContent = tok.t;
+        if (tok.em) ch.setAttribute('data-em', 'true');
+        ch.style.setProperty('--prog', '0%');
+
+        unit.appendChild(ar);
+        unit.appendChild(ch);
+        stageLyrics.appendChild(unit);
+
+        state.stageTokenEls.push({ el: ch, v0: tok.v0, v1: tok.v1 });
+      }
+    });
+
+    stageTip.innerHTML = `<strong>コツ：</strong>${phrase.tip}`;
+    const nextPhrase = PHRASES.find(p => p.id === phrase.id + 1);
+    if (nextPhrase) {
+      stageNextText.textContent = phraseToPlainText(nextPhrase);
+    } else {
+      stageNextText.textContent = state.mode === 'head'
+        ? '先頭へループ（1番の頭から）'
+        : '先頭へループ（歌の始まりから）';
+    }
+
+    highlightListRows(phrase.id);
+  }
+
+  function renderCurrentStage(forceMount = false) {
+    const t = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    const dur = getTrackDuration();
+
+    if (!state.isSeeking) {
+      seekBar.max = dur.toFixed(2);
+      seekBar.value = Math.min(dur, t).toFixed(2);
+    }
+    timeCurrent.textContent = formatTime(t);
+    timeDuration.textContent = formatTime(dur);
+
+    const vTime = toVocalTime(t);
+    const activePhrase = findPhraseByVocalTime(vTime);
+
+    if (!activePhrase) {
+      if (forceMount || state.activeViewKey !== 'intro') {
+        mountStageForIntro();
+      }
+      const rem = Math.max(0, 20.00 - t);
+      const cdEl = document.getElementById('intro-countdown');
+      const barEl = document.getElementById('intro-bar-fill');
+      if (cdEl) {
+        cdEl.textContent = rem > 0.05
+          ? `歌い出し「ケ」まで あと ${rem.toFixed(1)} 秒`
+          : 'まもなく歌い出し「ケ」';
+      }
+      if (barEl) {
+        barEl.style.width = `${Math.min(100, (t / HEAD_OFFSET) * 100).toFixed(1)}%`;
+      }
+      return;
+    }
+
+    if (forceMount || state.activeViewKey !== activePhrase.id) {
+      mountStageForPhrase(activePhrase);
+    }
+
+    // Intra-line karaoke sweep
+    for (let i = 0; i < state.stageTokenEls.length; i++) {
+      const item = state.stageTokenEls[i];
+      let pct = 0;
+      if (vTime <= item.v0) {
+        pct = 0;
+      } else if (vTime >= item.v1) {
+        pct = 100;
+      } else {
+        pct = ((vTime - item.v0) / (item.v1 - item.v0)) * 100;
+      }
+      item.el.style.setProperty('--prog', `${pct.toFixed(1)}%`);
+    }
+  }
+
+  function checkPhraseRepeatLoop() {
+    if (!state.phraseRepeat || !state.repeatPhraseId || audio.paused) return;
+    const p = PHRASES.find(x => x.id === state.repeatPhraseId);
+    if (!p) return;
+    const endT = toTrackTime(p.vEnd);
+    const startT = getPhraseStartForSeek(p);
+    if (audio.currentTime >= endT - 0.04) {
+      incrementLoop();
+      audio.currentTime = startT;
+      applySpeed(state.speed);
+      if (audio.paused) safePlay();
+    }
+  }
+
+  // Animation Loop
+  function tick() {
+    checkPhraseRepeatLoop();
+    renderCurrentStage(false);
+    if (!audio.paused) {
+      state.rafId = requestAnimationFrame(tick);
+    } else {
+      state.rafId = null;
+    }
+  }
+
+  function startRaf() {
+    if (state.rafId === null) {
+      state.rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function stopRaf() {
+    if (state.rafId !== null) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+  }
+
+  // Mode Switching
+  function switchMode(newMode) {
+    if (state.mode === newMode) return;
+    const wasPlaying = !audio.paused;
+    state.mode = newMode;
+
+    modeHeadBtn.setAttribute('aria-pressed', newMode === 'head' ? 'true' : 'false');
+    modeVocalBtn.setAttribute('aria-pressed', newMode === 'vocal' ? 'true' : 'false');
+
+    showError('');
+    audio.pause();
+    audio.src = AUDIO_URLS[newMode];
+    audio.load();
+    applySpeed(state.speed);
+
+    if (state.phraseRepeat && state.repeatPhraseId) {
+      const p = PHRASES.find(x => x.id === state.repeatPhraseId);
+      state.pendingSeek = p ? getPhraseStartForSeek(p) : 0;
+    } else {
+      state.pendingSeek = 0;
+    }
+
+    if (wasPlaying) {
+      // Call play() synchronously within the user gesture handler for iOS Safari
+      safePlay(false);
+    }
+
+    renderLyricsList();
+    renderCurrentStage(true);
+    updatePlayButtonUI();
+    showToast(newMode === 'head' ? '「1番の頭から」に切替' : '「歌の始まりから」に切替');
+  }
+
+  // Share Handler
+  async function copyUrlFallback(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        // Fallback below
+      }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  async function handleShare() {
+    const shareData = {
+      title: document.title,
+      text: 'ポール・ポッツ「オー・ソレ・ミオ（1番）」耳コピ歌唱練習プレイヤー',
+      url: window.location.href
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        // Fall through to copy URL
+      }
+    }
+    const copied = await copyUrlFallback(window.location.href);
+    showToast(copied ? 'URLをコピーしました' : 'URLのコピーに失敗しました');
+  }
+
+  // Event Bindings
+  modeHeadBtn.addEventListener('click', () => switchMode('head'));
+  modeVocalBtn.addEventListener('click', () => switchMode('vocal'));
+
+  loopBadge.addEventListener('click', resetLoopCount);
+  shareBtn.addEventListener('click', handleShare);
+
+  playBtn.addEventListener('click', () => {
+    showError('');
+    if (audio.paused) {
+      safePlay();
+    } else {
+      audio.pause();
+    }
+  });
+
+  rewindBtn.addEventListener('click', () => {
+    const baseT = state.pendingSeek !== null ? state.pendingSeek : (Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
+    const target = Math.max(0, baseT - 3);
+    seekTo(target, false);
+    renderCurrentStage(false);
+    showToast('−3秒 巻き戻し');
+  });
+
+  repeatBtn.addEventListener('click', () => {
+    if (state.phraseRepeat) {
+      state.phraseRepeat = false;
+      state.repeatPhraseId = null;
+      updateRepeatUI();
+      showToast('フレーズリピート OFF');
+    } else {
+      state.phraseRepeat = true;
+      const baseT = state.pendingSeek !== null ? state.pendingSeek : audio.currentTime;
+      const vTime = toVocalTime(baseT);
+      const currentPhrase = findPhraseByVocalTime(vTime);
+      if (!currentPhrase) {
+        // In intro of head mode -> lock to Phrase 1 and jump to Phrase 1
+        state.repeatPhraseId = 1;
+        seekTo(getPhraseStartForSeek(PHRASES[0]), false);
+      } else {
+        state.repeatPhraseId = currentPhrase.id;
+      }
+      updateRepeatUI();
+      renderCurrentStage(true);
+      showToast(`フレーズ${state.repeatPhraseId}をリピート`);
+    }
+  });
+
+  speedBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rate = parseFloat(btn.dataset.speed);
+      applySpeed(rate);
+      showToast(`速度 ${rate === 1 ? '1.0' : rate}×（音程キープ）`);
+    });
+  });
+
+  seekBar.addEventListener('pointerdown', () => { state.isSeeking = true; });
+  seekBar.addEventListener('pointerup', () => { state.isSeeking = false; });
+  seekBar.addEventListener('input', () => {
+    const val = parseFloat(seekBar.value);
+    timeCurrent.textContent = formatTime(val);
+    if (Number.isFinite(val)) {
+      seekTo(val, false);
+      renderCurrentStage(false);
+    }
+  });
+  seekBar.addEventListener('change', () => {
+    state.isSeeking = false;
+    const val = parseFloat(seekBar.value);
+    if (Number.isFinite(val)) {
+      seekTo(val, false);
+      renderCurrentStage(false);
+    }
+  });
+
+  // Audio Events
+  audio.addEventListener('loadedmetadata', () => {
+    showError('');
+    applyPendingSeek();
+    applySpeed(state.speed);
+    const dur = getTrackDuration();
+    seekBar.max = dur.toFixed(2);
+    timeDuration.textContent = formatTime(dur);
+    renderCurrentStage(true);
+  });
+
+  audio.addEventListener('canplay', () => {
+    showError('');
+    applyPendingSeek();
+    applySpeed(state.speed);
+  });
+
+  audio.addEventListener('playing', () => {
+    showError('');
+  });
+
+  audio.addEventListener('play', () => {
+    applySpeed(state.speed);
+    updatePlayButtonUI();
+    startRaf();
+  });
+
+  audio.addEventListener('pause', () => {
+    stopRaf();
+    updatePlayButtonUI();
+    renderCurrentStage(false);
+  });
+
+  audio.addEventListener('timeupdate', () => {
+    checkPhraseRepeatLoop();
+    renderCurrentStage(false);
+  });
+
+  audio.addEventListener('seeked', () => {
+    renderCurrentStage(false);
+  });
+
+  audio.addEventListener('ended', () => {
+    incrementLoop();
+    if (state.phraseRepeat && state.repeatPhraseId) {
+      const p = PHRASES.find(x => x.id === state.repeatPhraseId) || PHRASES[0];
+      seekTo(getPhraseStartForSeek(p), true);
+    } else {
+      seekTo(0, true);
+    }
+    renderCurrentStage(true);
+  });
+
+  audio.addEventListener('error', () => {
+    stopRaf();
+    updatePlayButtonUI();
+    showAudioError();
+  });
+
+  // Initial Setup
+  applySpeed(1.0);
+  renderLyricsList();
+  renderCurrentStage(true);
+  updateRepeatUI();
+})();
+</script>
+</body>
+</html>
